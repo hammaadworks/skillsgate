@@ -92,6 +92,14 @@ declare global {
     remoteHash?: string
   }
 
+  interface LinkPlanEntry {
+    tool: string
+    remoteDir: string
+    name: string
+    folderName: string
+    target: string
+  }
+
   interface UpdateState {
     status:
       | "idle"
@@ -195,12 +203,21 @@ declare global {
       content: string,
     ) => Promise<{ ok: boolean }>
     serversCount: () => Promise<number>
+    serversLocalSkills: () => Promise<{ folderName: string; contentHash: string }[]>
+    serversLinkStatus: () => Promise<
+      Record<string, { toAdd: number; onlyOnRemote: number; blocked: number } | null>
+    >
     serversPushPreview: (serverId: string, mirror: boolean) => Promise<{
       toAdd: PushPlanEntry[]
       toUpdate: PushPlanEntry[]
       toDelete: PushPlanEntry[]
       unchanged: PushPlanEntry[]
       mirror: boolean
+      linksToAdd: LinkPlanEntry[]
+      linksToRemove: LinkPlanEntry[]
+      linkConflicts: LinkPlanEntry[]
+      linksUnchanged: number
+      toolsNotOnServer: string[]
     }>
     serversPushApply: (
       serverId: string,
@@ -210,6 +227,8 @@ declare global {
       updated: number
       deleted: number
       unchanged: number
+      linksAdded: number
+      linksRemoved: number
       errors: { folderName: string; message: string }[]
     }>
 
